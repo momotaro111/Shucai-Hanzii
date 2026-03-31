@@ -2,11 +2,11 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <title>蔬菜生存挑戰 30 關</title>
+    <title>蔬菜生存挑戰 - 邏輯修正版</title>
     <style>
         :root { --green: #27AE60; --red: #E74C3C; --orange: #F39C12; --bg: #F4F7F6; --dark: #2C3E50; }
         body { font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif; background: var(--bg); display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; overflow: hidden; }
-        #game-container { background: white; width: 700px; padding: 30px; border-radius: 25px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); text-align: center; position: relative; min-height: 550px; }
+        #game-container { background: white; width: 700px; padding: 30px; border-radius: 25px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); text-align: center; position: relative; min-height: 580px; }
         
         #start-screen, #lose-screen, #win-screen { position: absolute; inset: 0; z-index: 3000; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 25px; color: white; padding: 20px; }
         #start-screen { background: var(--green); }
@@ -14,16 +14,15 @@
         #win-screen { background: #F1C40F; display: none; z-index: 5000; color: #333; }
         
         .header { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 10px; color: #555; align-items: center; }
-        .score-box { color: var(--green); font-size: 26px; border: 3px solid var(--green); padding: 5px 25px; border-radius: 30px; font-family: 'Courier New', Courier, monospace; background: white; }
+        .score-box { color: var(--green); font-size: 26px; border: 3px solid var(--green); padding: 5px 25px; border-radius: 30px; background: white; min-width: 100px; }
         .bar-bg { width: 100%; height: 12px; background: #ddd; border-radius: 10px; margin-bottom: 20px; }
         #bar-fill { height: 100%; width: 0%; background: var(--green); border-radius: 10px; transition: 0.5s; }
         
-        .word-img { width: 180px; height: 180px; border-radius: 15px; object-fit: cover; margin-bottom: 10px; border: 4px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.1); cursor: pointer; }
-        .display-word { font-size: 60px; font-weight: bold; color: var(--dark); margin: 10px 0; }
+        .word-img { width: 250px; height: 250px; border-radius: 20px; object-fit: cover; margin-bottom: 10px; border: 5px solid #fff; box-shadow: 0 6px 15px rgba(0,0,0,0.15); cursor: pointer; }
+        .display-word { font-size: 60px; font-weight: bold; color: var(--dark); margin: 5px 0; }
         
         input { width: 85%; padding: 15px; font-size: 22px; border: 2px solid #ccc; border-radius: 12px; margin-top: 10px; outline: none; text-align: center; }
-        .btn-check { background: var(--green); color: white; border: none; padding: 15px 45px; font-size: 20px; border-radius: 50px; cursor: pointer; margin-top: 20px; font-weight: bold; transition: 0.3s; }
-        .btn-check:hover { transform: scale(1.05); }
+        .btn-check { background: var(--green); color: white; border: none; padding: 15px 45px; font-size: 20px; border-radius: 50px; cursor: pointer; margin-top: 20px; font-weight: bold; }
         
         #alert-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.95); display: none; flex-direction: column; align-items: center; justify-content: center; border-radius: 25px; z-index: 2000; color: white; padding: 30px; }
     </style>
@@ -33,33 +32,31 @@
 <div id="game-container">
     <div id="start-screen">
         <h1 style="font-size: 50px;">蔬菜生存挑戰</h1>
-        <p style="font-size: 20px;">🔊 聽音、打字、造句，活到最後！</p>
-        <button class="btn-check" style="background:white; color:var(--green);" onclick="startGame()">點擊開始遊戲</button>
+        <p>初始 HP: 60 | 歸零即失敗</p>
+        <button class="btn-check" style="background:white; color:var(--green);" onclick="startGame()">🔊 點擊開始</button>
     </div>
 
     <div id="lose-screen">
         <h1 style="font-size:80px; margin:0;">結束</h1>
         <p style="font-size:30px;">LOSE GAME</p>
-        <p>你的 HP 歸零了...</p>
         <button class="btn-check" style="background:white; color:var(--red);" onclick="location.reload()">重新挑戰</button>
     </div>
 
     <div id="win-screen">
-        <h1 style="font-size:60px;">恭喜通關！</h1>
-        <p style="font-size:24px;">你完成了 30 個蔬菜挑戰！</p>
+        <h1 style="font-size:60px;">🏆 大獲全勝！</h1>
         <button class="btn-check" onclick="location.reload()">再玩一次</button>
     </div>
 
     <div id="alert-overlay">
-        <div id="alert-msg" style="font-size:24px; color:#FFD700; text-align:center; line-height:1.6;"></div>
+        <div id="alert-msg" style="font-size:24px; color:#FFD700; text-align:center;"></div>
         <div style="display:flex; gap:15px; margin-top:30px;">
-            <button class="btn-check" style="background:var(--orange);" onclick="keepTrying()">💪 繼續嘗試 (Enter)</button>
-            <button class="btn-check" style="background:var(--red); font-size:16px;" onclick="confirmSkip()">⏩ 認輸跳過 (-10 HP)</button>
+            <button class="btn-check" style="background:var(--orange);" onclick="keepTrying()">繼續嘗試 (Enter)</button>
+            <button class="btn-check" style="background:var(--red); font-size:16px;" onclick="confirmSkip()">跳過 (-10 HP)</button>
         </div>
     </div>
 
     <div class="header">
-        <div style="font-size:20px;">題目：<span id="cur-num">1</span> / 30</div>
+        <div>進度：<span id="cur-num">1</span> / 30</div>
         <div class="score-box">HP: <span id="score-val">60</span></div>
     </div>
     <div class="bar-bg"><div id="bar-fill"></div></div>
@@ -68,12 +65,12 @@
         <img id="main-img" class="word-img" src="" onclick="speakCurrent()">
         <div id="main-char" class="display-word" onclick="speakCurrent()"></div>
         <div id="input-zone">
-            <p id="hint-text" style="font-weight:bold; color:#666; font-size:18px;"></p>
+            <p id="hint-text" style="font-weight:bold; color:#666;"></p>
             <input type="text" id="user-input" placeholder="打字後按 Enter" autocomplete="off">
             <br>
-            <button id="submit-btn" class="btn-check" onclick="handleCheck()">提交答案 (Enter)</button>
+            <button id="submit-btn" class="btn-check" onclick="handleCheck()">提交 (Enter)</button>
         </div>
-        <div id="success-area" style="display:none; margin-top:20px; color:var(--green); font-weight:bold; background:#E8F6EF; padding:15px; border-radius:10px; text-align:left; font-size:18px;"></div>
+        <div id="success-area" style="display:none; margin-top:15px; color:var(--green); font-weight:bold; background:#E8F6EF; padding:15px; border-radius:10px; text-align:left;"></div>
         <button id="btn-next" class="btn-check" style="display:none; background:#3498DB;" onclick="goNextWord()">下一題 (Enter)</button>
     </div>
 </div>
@@ -85,25 +82,25 @@
         {w:"南瓜", s:"南瓜派很好吃。"}, {w:"玉米", s:"烤玉米非常香。"},
         {w:"大蒜", s:"大蒜的味道很重。"}, {w:"青花菜", s:"青花菜很有營養。"},
         {w:"馬鈴薯", s:"我想吃馬鈴薯泥。"}, {w:"茄子", s:"我不喜歡吃茄子。"},
-        {w:"小黃瓜", s:"涼拌小黃瓜很清脆。"}, {w:"白蘿蔔", s:"白蘿蔔可以煮排骨湯。"},
+        {w:"小黃瓜", s:"涼拌小黃瓜很清脆。"}, {w:"白蘿蔔", s:"白蘿蔔可以煮湯。"},
         {w:"菠菜", s:"大力水手愛吃菠菜。"}, {w:"辣椒", s:"這個辣椒非常辣。"},
-        {w:"生菜", s:"漢堡裡面有生菜。"}, {w:"四季豆", s:"乾煸四季豆很下飯。"},
-        {w:"苦瓜", s:"苦瓜雖然苦但對身體好。"}, {w:"地瓜", s:"烤地瓜暖呼呼的。"},
-        {w:"香菇", s:"香菇可以增加湯的香味。"}, {w:"金針菇", s:"火鍋裡常放金針菇。"},
+        {w:"生菜", s:"漢堡裡面有生菜。"}, {w:"四季豆", s:"四季豆很好吃。"},
+        {w:"苦瓜", s:"苦瓜對身體好。"}, {w:"地瓜", s:"烤地瓜暖呼呼的。"},
+        {w:"香菇", s:"香菇可以煮湯。"}, {w:"金針菇", s:"火鍋裡有金針菇。"},
         {w:"秋葵", s:"秋葵黏黏的很特別。"}, {w:"空心菜", s:"熱炒空心菜很好吃。"},
         {w:"豆芽菜", s:"豆芽菜很便宜。"}, {w:"芹菜", s:"芹菜的氣味很強。"},
-        {w:"韭菜", s:"韭菜水餃很有名。"}, {w:"冬瓜", s:"夏天喝冬瓜茶很消暑。"},
-        {w:"絲瓜", s:"蛤蜊絲瓜味道很鮮。"}, {w:"蘆筍", s:"蘆筍沙拉很清爽。"},
-        {w:"甜椒", s:"甜椒有紅色的和黃色的。"}, {w:"蓮藕", s:"蓮藕可以煮甜湯。"}
+        {w:"韭菜", s:"韭菜水餃很有名。"}, {w:"冬瓜", s:"夏天喝冬瓜茶。"},
+        {w:"絲瓜", s:"蛤蜊絲瓜很鮮。"}, {w:"蘆筍", s:"蘆筍沙拉很清爽。"},
+        {w:"甜椒", s:"甜椒有很多顏色。"}, {w:"蓮藕", s:"蓮藕可以煮甜湯。"}
     ];
 
     let idx = 0, score = 60, stage = 1;
 
     function speak(text) {
-        if (!text) return;
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'zh-TW'; utter.rate = 0.8;
+        utter.lang = 'zh-TW';
+        utter.rate = 0.8;
         window.speechSynthesis.speak(utter);
     }
 
@@ -111,7 +108,8 @@
 
     function startGame() {
         document.getElementById('start-screen').style.display = 'none';
-        speak("遊戲開始"); render();
+        speak("開始");
+        render();
     }
 
     document.addEventListener('keydown', (e) => {
@@ -127,7 +125,10 @@
         const item = vegetables[idx];
         document.getElementById('cur-num').innerText = idx + 1;
         document.getElementById('bar-fill').style.width = ((idx+1)/30*100) + "%";
-        document.getElementById('main-img').src = `https://loremflickr.com/320/320/vegetable,${item.w}/all`; // 自動抓取相關圖片
+        
+        // 核心修改：回歸關鍵字自動抓取圖片 (使用帶關鍵字的隨機圖庫)
+        document.getElementById('main-img').src = `https://loremflickr.com/400/400/${item.w},vegetable/all`;
+        
         document.getElementById('main-char').innerText = item.w;
         document.getElementById('user-input').value = "";
         document.getElementById('success-area').style.display = "none";
@@ -136,7 +137,7 @@
         document.getElementById('user-input').focus();
         
         stage = 1;
-        document.getElementById('hint-text').innerText = "第一關：打出正確漢字";
+        document.getElementById('hint-text').innerText = "第一關：請打出漢字";
         setTimeout(() => speak(item.w), 400);
         updateUI();
     }
@@ -148,13 +149,13 @@
             if (val === item.w) {
                 speak(item.w); score += 10; updateUI(); startStage2();
             } else {
-                showModal(`❌ 漢字不對喔！<br>你寫的是：${val || "空白"}<br>正確是：<b style="color:#FFF">${item.w}</b>`);
+                showModal(`❌ 漢字錯誤！應為：${item.w}`);
             }
         } else {
             if (val.includes(item.w) && val.length >= 5) {
                 speak(val); score += 10; updateUI(); showSuccess();
             } else {
-                showModal(`❌ 句子錯誤！<br>必須包含「${item.w}」且長度需5字以上。`);
+                showModal(`❌ 句子錯誤！需包含「${item.w}」且滿5字。`);
             }
         }
     }
@@ -167,9 +168,8 @@
     }
 
     function showSuccess() {
-        const area = document.getElementById('success-area');
-        area.style.display = "block";
-        area.innerHTML = `✅ 挑戰成功！<br>例句參考：${vegetables[idx].s}`;
+        document.getElementById('success-area').style.display = "block";
+        document.getElementById('success-area').innerHTML = `✅ 答對了！範例：${vegetables[idx].s}`;
         document.getElementById('input-zone').style.display = "none";
         document.getElementById('btn-next').style.display = "inline-block";
     }
@@ -195,8 +195,8 @@
 
     function updateUI() {
         document.getElementById('score-val').innerText = score;
+        // 嚴格判定：只有分數小於等於 0 才會失敗
         if (score <= 0) {
-            score = 0;
             document.getElementById('score-val').innerText = 0;
             document.getElementById('lose-screen').style.display = "flex";
             speak("遊戲結束");
